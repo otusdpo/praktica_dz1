@@ -14,7 +14,6 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import pages.CatalogPage;
 import pages.CoursePage;
 import pages.MainPage;
-
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -39,6 +38,8 @@ public class CourseCatalogTest {
     @ValueSource(strings = {"Java QA Engineer. Basic", "C# Developer"})
     public void scenario1_findCourseByName(String courseName) {
         catalogPage.open();
+        driver.manage().window().maximize();
+
         coursePage = catalogPage.clickCourseByName(courseName);
         Assertions.assertTrue(coursePage.getPageHeader().contains(courseName));
     }
@@ -47,6 +48,7 @@ public class CourseCatalogTest {
     @Test
     public void scenario2_earliestLatestCourses() {
         catalogPage.open();
+        driver.manage().window().maximize();
 
         List<String> rawHtmls = catalogPage.getCoursesHtml();
         System.out.println("Обработано карточек: " + rawHtmls.size());
@@ -71,19 +73,10 @@ public class CourseCatalogTest {
                 .orElseThrow();
 
         System.out.println("--- САМЫЕ РАННИЕ (" + minDate + ") ---");
-        List<CourseData> earliestList = courses.stream()
-                .filter(c -> c.getDate().equals(minDate))
-                .collect(Collectors.toList());
-        earliestList.forEach(this::verifyAndPrint);
+        courses.stream().filter(c -> c.getDate().equals(minDate)).forEach(this::verifyAndPrint);
 
         System.out.println("--- САМЫЕ ПОЗДНИЕ (" + maxDate + ") ---");
-        List<CourseData> latestList = courses.stream()
-                .filter(c -> c.getDate().equals(maxDate))
-                .collect(Collectors.toList());
-        latestList.forEach(this::verifyAndPrint);
-
-        Assertions.assertFalse(earliestList.isEmpty());
-        Assertions.assertFalse(latestList.isEmpty());
+        courses.stream().filter(c -> c.getDate().equals(maxDate)).forEach(this::verifyAndPrint);
     }
 
     @Order(3)
@@ -95,6 +88,8 @@ public class CourseCatalogTest {
         Assertions.assertTrue(driver.getCurrentUrl().contains("catalog"));
     }
 
+    // --- Helpers ---
+
     private CourseData parseCourseFromHtml(String html) {
         Document doc = Jsoup.parse(html);
         String title = doc.select("h6, div[class*='title']").text();
@@ -104,22 +99,18 @@ public class CourseCatalogTest {
         if (dateEl != null) dateText = dateEl.text();
 
         LocalDate date = parseDateString(dateText);
-        // Если даты нет или названия нет - это не целевая карточка
         if (date == null || title.isEmpty()) return null;
 
         return new CourseData(title, date);
     }
 
     private LocalDate parseDateString(String text) {
-        // Регулярка для "15 января, 2026" (с запятой и без)
         Matcher m = Pattern.compile("(\\d{1,2})\\s+([а-яА-Я]+)(?:[,\\s]*(\\d{4}))?").matcher(text);
         if (m.find()) {
             String d = m.group(1);
             String mo = m.group(2);
             String y = m.group(3);
-            if (y == null) {
-                y = String.valueOf(LocalDate.now().getYear());
-            }
+            if (y == null) y = String.valueOf(LocalDate.now().getYear());
             try {
                 return LocalDate.parse(d + " " + mo + " " + y, DateTimeFormatter.ofPattern("d MMMM yyyy", new Locale("ru")));
             } catch (Exception e) { return null; }
@@ -147,8 +138,6 @@ public class CourseCatalogTest {
         }
 
         @Override
-        public int hashCode() {
-            return Objects.hash(title, date);
-        }
+        public int hashCode() { return Objects.hash(title, date); }
     }
 }

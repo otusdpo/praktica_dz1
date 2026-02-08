@@ -1,26 +1,31 @@
 package factory;
 
-import exceptions.BrowserNotSupportedException;
 import factory.settings.ChromeSettings;
 import io.github.bonigarcia.wdm.WebDriverManager;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.support.events.EventFiringDecorator;
-import extensions.HighlightListener;
-import java.util.Locale;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.firefox.FirefoxDriver;
 
 public class WebDriverFactory {
 
-    private final String browser = System.getProperty("browser.name", "chrome").toLowerCase(Locale.ROOT);
-
     public WebDriver create() {
-        WebDriver original;
-        switch (browser) {
-                        case "chrome" -> {
+        String browserName = System.getProperty("browser.name", "chrome");
+        return create(browserName);
+    }
+
+    public WebDriver create(String browserName) {
+        browserName = browserName.toLowerCase();
+
+        switch (browserName) {
+            case "chrome":
                 WebDriverManager.chromedriver().setup();
-                original = new org.openqa.selenium.chrome.ChromeDriver((org.openqa.selenium.chrome.ChromeOptions) new ChromeSettings().settings());
-            }
-            default -> throw new BrowserNotSupportedException(browser);
+                return new ChromeDriver((ChromeOptions) new ChromeSettings().settings());
+            case "firefox":
+                WebDriverManager.firefoxdriver().setup();
+                return new FirefoxDriver();
+            default:
+                throw new RuntimeException("Unsupported browser: " + browserName);
         }
-        return new EventFiringDecorator<>(new HighlightListener()).decorate(original);
     }
 }
