@@ -1,41 +1,37 @@
-# UI Autotests for Otus Course Catalog (Citrus + Selenoid)
+# Домашнее задание 5: Stub & API Testing
 
-Проект автоматизированного тестирования веб-интерфейса Otus.ru с использованием интеграционного фреймворка **Citrus** и контейнеризованного браузерного окружения **Selenoid**.
+Проект содержит реализацию локального Stub-сервера, API-хелперов для тестирования и UI-тест с использованием Selenoid.
 
-## Технологический стек
-* **Java 17**
-* **Maven** — сборщик проекта
-* **Citrus Framework (4.10.0)** — управление тестовым сценарием и шагами
-* **Selenium WebDriver (4.13.0)** — взаимодействие с браузером
-* **JUnit 5** — тестовый движок
-* **Docker & Selenoid** — изолированный запуск браузеров с поддержкой VNC (видеотрансляции)
-* **Spring Context** — поддержка контекста для Citrus
+## Стек технологий
+* Java 17, Maven
+* WireMock (Standalone) — заглушки API и Frontend
+* RestAssured — реализация HTTP и SOAP хелперов, валидация JSON-схем
+* Cucumber 7 — BDD сценарии для API
+* Citrus Framework — интеграционные и UI тесты
+* Docker & Selenoid — изолированный запуск браузеров
 
-## Реализованные сценарии
-Тесты находятся в классе `CourseSearchCitrusTest.java` и демонстрируют работу с ленивой загрузкой (Lazy Loading) динамических элементов SPA-приложений (React/Vue):
+## Реализованные требования
 
-1. **Desktop-версия (Chrome):**
-    * Запуск браузера в разрешении 1920x1080 внутри Selenoid.
-    * Переход в каталог курсов Otus.
-    * Умное ожидание загрузки DOM дерева (`WebDriverWait`).
-    * Скроллинг страницы через JavaScript для активации подгрузки скрытых карточек.
-    * Поиск любого курса по направлению "QA" без привязки к жесткому неймингу.
+1. **Stub-сервер (WireMock)** Поднимается автоматически на порту `8081`. Настроены эндпоинты:
+   * `GET /user/get/{id}` — получение оценки пользователя.
+   * `GET /cource/get/all` — получение списка курсов.
+   * `GET /user/get/all` — получение списка всех пользователей.
+   * `GET /frontend` — простая HTML-страница (Stub Frontend), запрашивающая курсы по API.
 
-2. **Mobile-версия (Эмуляция Pixel 2):**
-    * Запуск сессии Chrome с включенной мобильной эмуляцией (Mobile Emulation) устройства Pixel 2.
-    * Выполнение аналогичного сценария с адаптивной версткой сайта.
+2. **API Helpers и валидация**
+   * `HttpHelper` — выполняет GET-запросы и проверяет ответ по JSON-схеме.
+   * `SoapHelper` — отправляет XML-запросы (протестировано на внешнем SOAP-калькуляторе).
+   * Подготовлены JSON-схемы (schemas) для контрактов User, Course и Score.
 
----
+3. **Интеграция с Selenoid**
+   * UI-тест на Citrus обращается к локальному заглушечному фронтенду через адрес `host.docker.internal` и проверяет рендер данных.
 
-## Инструкция по локальному запуску
+## Локальный запуск
 
-Для работы тестов требуется запущенный локально **Docker** и **Selenoid**. Ниже приведена инструкция по их быстрой настройке.
+1. Убедитесь, что запущен Docker Desktop.
+2. Запустите Selenoid командой:
+   ./cm selenoid start --vnc
+3. Для запуска всех тестов выполните в корне проекта:
+   mvn clean test
 
-### Шаг 1: Подготовка окружения
-1. Установите и запустите [Docker Desktop](https://www.docker.com/products/docker-desktop/). Убедитесь, что иконка Docker горит зеленым (Engine Running).
-2. Установите браузерные образы для Selenoid. Откройте терминал (или PowerShell) и выполните команды скачивания утилиты Configuration Manager (CM) от Aerokube:
-
-**Для Windows (PowerShell):**
-```powershell
-curl -O -L "[https://github.com/aerokube/cm/releases/latest/download/cm_windows_amd64.exe](https://github.com/aerokube/cm/releases/latest/download/cm_windows_amd64.exe)"
-ren cm_windows_amd64.exe cm.exe
+Тесты Cucumber (API) и Citrus (UI) выполнятся в рамках одной команды сборки. WireMock запускается и останавливается автоматически.
