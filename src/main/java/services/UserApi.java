@@ -9,7 +9,7 @@ import io.restassured.specification.RequestSpecification;
 import static io.restassured.RestAssured.given;
 
 public class UserApi {
-    private static final String USER_ENDPOINT = "/user";
+    private static final String BASE_URL = System.getProperty("base.url", "https://petstore.swagger.io/v2");
     private RequestSpecification spec;
 
     public UserApi() {
