@@ -1,0 +1,13 @@
+{
+  "chrome": {
+    "default": "146.0",
+    "versions": {
+      "114.0": {
+        "image": "selenoid/vnc:chrome_146.0",
+        "port": "4444",
+        "path": "/",
+        "env" : ["LANG=ru_RU.UTF-8", "LANGUAGE=ru:en", "LC_ALL=ru_RU.UTF-8"]
+      }
+    }
+  }
+}
